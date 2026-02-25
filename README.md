@@ -1,36 +1,110 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Startify Enterprise Website
 
-## Getting Started
+Conversion-focused Brand Experience Studio website for Dubai/UAE built with Next.js, Prisma, and PostgreSQL-ready infrastructure.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js (App Router, TypeScript, Tailwind)
+- Prisma ORM (`postgresql` datasource)
+- React Hook Form + Zod validation
+- Nodemailer (SMTP notifications)
+- GitHub Actions CI
+- Deployment targets: Vercel (web) + Railway (PostgreSQL)
+
+## Local Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Generate Prisma client:
+
+```bash
+npm run prisma:generate
+```
+
+4. (Optional) Push schema to your PostgreSQL database:
+
+```bash
+npm run prisma:push
+```
+
+5. Start development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Lead Storage Behavior
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Primary: PostgreSQL via Prisma (`DATABASE_URL` configured).
+- Fallback: local file storage at `.data/leads.json` if DB is unavailable.
 
-## Learn More
+This ensures contact form submissions still work during local setup.
 
-To learn more about Next.js, take a look at the following resources:
+## Admin Lead Viewer
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Route: `/admin/leads`
+- If `ADMIN_READ_TOKEN` is set, access with:
+  - `/admin/leads?token=your-token`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+### Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Import GitHub repo into Vercel.
+- Set env vars from `.env.example` in Vercel project settings.
+- Use default build command: `npm run build`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Railway
+
+- Provision PostgreSQL service.
+- Copy the connection string to `DATABASE_URL` in Vercel and local `.env.local`.
+- Run `npm run prisma:push` against that database once schema is ready.
+
+## CI
+
+GitHub Actions workflow (`.github/workflows/ci.yml`) runs:
+
+1. `npm ci`
+2. `npm run prisma:generate`
+3. `npm run lint`
+4. `npm run build`
+
+## Automated Deployments
+
+Two deployment workflows are included:
+
+- `.github/workflows/deploy-vercel.yml`
+- `.github/workflows/deploy-railway.yml`
+
+Both run on:
+
+- Push to `main` / `master`
+- Daily schedule
+- Manual trigger (`workflow_dispatch`)
+
+Set these GitHub repository secrets before enabling deploys:
+
+### Vercel Secrets
+
+- `VERCEL_TOKEN`
+- `VERCEL_ORG_ID`
+- `VERCEL_PROJECT_ID`
+
+### Railway Secrets
+
+- `RAILWAY_TOKEN`
+- `RAILWAY_PROJECT_ID`
+- `RAILWAY_ENVIRONMENT_ID`
+- `RAILWAY_SERVICE_NAME`
